@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>菩提阁 - 用户登录</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+    .topbar {
+      height: 56px;
+      background: #333;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .card {
+      max-width: 420px;
+      margin: 28px auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding: 12px 0;
+    }
+    .row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+    .code-btn {
+      background: none;
+      border: none;
+      color: #e94e42;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .submit-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 24px;
+      border: none;
+      border-radius: 22px;
+      background: #ffc200;
+      color: #333;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #e74c3c;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">登录</div>
+  <div class="card">
+    <div class="row">
+      <input id="phone" type="text" placeholder="请输入手机号码" maxlength="11">
+      <button class="code-btn" onclick="sendCode()">获取验证码</button>
+    </div>
+    <div class="row">
+      <input id="code" type="text" placeholder="请输入验证码" maxlength="6">
+    </div>
+    <button class="submit-btn" onclick="userLogin()">登录</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    async function sendCode() {
+      const phone = document.getElementById('phone').value.trim();
+      const msgEl = document.getElementById('msg');
+      msgEl.textContent = '';
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        msgEl.textContent = '请输入正确的11位手机号';
+        return;
+      }
+      const resp = await fetch('/user/sendMsg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone })
+      });
+      const res = await resp.json();
+      msgEl.style.color = String(res.code) === '1' ? '#27ae60' : '#e74c3c';
+      msgEl.textContent = String(res.code) === '1' ? '验证码已发送，请在IDEA控制台查看' : (res.msg || '发送失败');
+    }
+
+    async function userLogin() {
+      const phone = document.getElementById('phone').value.trim();
+      const code = document.getElementById('code').value.trim();
+      const msgEl = document.getElementById('msg');
+      msgEl.style.color = '#e74c3c';
+      msgEl.textContent = '';
+
+      if (!phone || !code) {
+        msgEl.textContent = '请输入手机号和验证码';
+        return;
+      }
+
+      const resp = await fetch('/user/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, code })
+      });
+      const res = await resp.json();
+      if (String(res.code) === '1') {
+        sessionStorage.setItem('userPhone', phone);
+        window.location.href = '/front/index.html';
+      } else {
+        msgEl.textContent = res.msg || '登录失败';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑞吉外卖管理端</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #333;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      background: #fff;
+      overflow: hidden;
+    }
+    .left-img {
+      flex: 1.25;
+      background: #2b3035;
+      overflow: hidden;
+    }
+    .left-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .right-panel {
+      flex: 1;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 56px;
+      position: relative;
+    }
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fef0f0;
+      border: 1px solid #fde2e2;
+      color: #f56c6c;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      z-index: 999;
+    }
+    .toast.show { display: flex; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 44px;
+    }
+    .brand-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: #333;
+      letter-spacing: 3px;
+    }
+    .form-wrap {
+      width: 100%;
+      max-width: 300px;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #e4e7ed;
+      padding: 10px 4px;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+    .input-row:focus-within {
+      border-bottom-color: #ffc200;
+    }
+    .input-row svg {
+      width: 18px;
+      height: 18px;
+      color: #c0c4cc;
+      flex-shrink: 0;
+    }
+    .input-row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: #333;
+      background: transparent;
+    }
+    .login-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 22px;
+      background: #ffc200;
+      color: #333;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .login-btn:hover { background: #f2b700; }
+    .login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">
+    <span>✕</span>
+    <span id="toastMsg">用户名或密码错误！</span>
+  </div>
+
+  <div class="login-container">
+    <div class="left-img">
+      <img src="/backend/images/login-l.jpg" alt="菩提阁">
+    </div>
+    <div class="right-panel">
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="24" stroke="#FFC200" stroke-width="3.5"/>
+          <path d="M18 35c0 8.284 6.268 15 14 15s14-6.716 14-15H18z" fill="#FFC200"/>
+          <path d="M36 22c5-6 13-7 17-5-2 6-7 10-14 10-2 0-3-2-3-5z" fill="#FFC200"/>
+        </svg>
+        <span class="brand-name">菩提阁</span>
+      </div>
+
+      <div class="form-wrap">
+        <div class="input-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+          </svg>
+          <input id="username" type="text" placeholder="账号" value="admin">
+        </div>
+        <div class="input-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="5" y="11" width="14" height="9" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <input id="password" type="password" placeholder="密码" value="123456" onkeydown="if(event.key==='Enter') handleLogin()">
+        </div>
+        <button class="login-btn" id="loginBtn" onclick="handleLogin()">登录</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timer = null;
+    function showError(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!username || !password) {
+        showError('请输入账号和密码！');
+        return;
+      }
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = '登录中...';
+
+      try {
+        const resp = await fetch('/employee/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const res = await resp.json();
+        if (String(res.code) === '1') {
+          localStorage.setItem('userInfo', JSON.stringify(res.data));
+          window.location.href = '/backend/index.html';
+        } else {
+          showError(res.msg || '用户名或密码错误！');
+        }
+      } catch (e) {
+        showError('请求失败，请检查后端服务和数据库连接！');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登录';
+      }
+    }
+  </script>
+</body>
+</html>

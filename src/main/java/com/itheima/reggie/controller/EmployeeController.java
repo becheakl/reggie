@@ -1,6 +1,9 @@
 package com.itheima.reggie.controller;
 
+import com.itheima.reggie.common.BusinessException;
 import com.itheima.reggie.common.R;
+import com.itheima.reggie.common.Result;
+import com.itheima.reggie.common.ResultCode;
 import com.itheima.reggie.entity.Employee;
 import com.itheima.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
@@ -27,12 +30,25 @@ public class EmployeeController {
      * 员工登录
      */
     @PostMapping("/login")
-    public R<Employee> login(HttpServletRequest request, @RequestBody Employee employee) {
-        R<Employee> result = employeeService.login(employee.getUsername(), employee.getPassword());
-        if (result.getCode() == 1) {
-            request.getSession().setAttribute("employee", result.getData().getId());
+    public Result<Employee> login(HttpServletRequest request, @RequestBody Employee employee) {
+        // 1. 空用户名或空密码 -> code 400
+        if (employee == null || !org.springframework.util.StringUtils.hasText(employee.getUsername())) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "用户名不能为空");
         }
-        return result;
+        if (!org.springframework.util.StringUtils.hasText(employee.getPassword())) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "密码不能为空");
+        }
+
+        // 2. 调用原有登录逻辑校验账号与密码
+        R<Employee> r = employeeService.login(employee.getUsername().trim(), employee.getPassword());
+        if (r.getCode() != 1) {
+            // 错误密码 / 账号异常 -> code 4001
+            throw new BusinessException(ResultCode.PASSWORD_ERROR, r.getMsg());
+        }
+
+        // 3. 登录成功 -> code 200
+        request.getSession().setAttribute("employee", r.getData().getId());
+        return Result.success(r.getData());
     }
 
     /**

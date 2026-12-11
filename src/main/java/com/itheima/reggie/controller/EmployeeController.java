@@ -8,9 +8,10 @@ import com.itheima.reggie.entity.Employee;
 import com.itheima.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
@@ -20,7 +21,6 @@ import javax.servlet.http.HttpServletRequest;
  */
 @Slf4j
 @RestController
-@RequestMapping("/employee")
 public class EmployeeController {
 
     @Autowired
@@ -29,7 +29,7 @@ public class EmployeeController {
     /**
      * 员工登录
      */
-    @PostMapping("/login")
+    @PostMapping("/employee/login")
     public Result<Employee> login(HttpServletRequest request, @RequestBody Employee employee) {
         // 1. 空用户名或空密码 -> code 400
         if (employee == null || !org.springframework.util.StringUtils.hasText(employee.getUsername())) {
@@ -54,15 +54,16 @@ public class EmployeeController {
     /**
      * 员工退出
      */
-    @PostMapping("/logout")
+    @PostMapping("/employee/logout")
     public R<String> logout(HttpServletRequest request) {
         request.getSession().removeAttribute("employee");
         return R.success("退出成功");
     }
+
     /**
      * 修改密码（校验：必须包含大写字母、小写字母、数字和特殊符号）
      */
-    @PostMapping("/updatePassword")
+    @PostMapping("/employee/updatePassword")
     public R<String> updatePassword(HttpServletRequest request, @RequestBody java.util.Map<String, String> body) {
         Long empId = (Long) request.getSession().getAttribute("employee");
         if (empId == null) {
@@ -76,5 +77,13 @@ public class EmployeeController {
         emp.setPassword(org.springframework.util.DigestUtils.md5DigestAsHex(newPwd.getBytes()));
         employeeService.updateById(emp);
         return R.success("密码修改成功");
+    }
+
+    /**
+     * 按编号查询员工
+     */
+    @GetMapping("/admin/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        return Result.success(employeeService.getById(id));
     }
 }

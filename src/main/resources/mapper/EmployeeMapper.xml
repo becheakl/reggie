@@ -17,4 +17,13 @@
         order by id
     </select>
 
+    <update id="disableByIds">
+        update employee
+        set status = 0
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
 </mapper>

@@ -1,0 +1,95 @@
+@host = http://localhost:8080
+
+### 0. 管理员登录
+POST {{host}}/employee/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {%
+    client.test("登录请求成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 1. [正常] 按编号查账号
+GET {{host}}/admin/employee/1
+
+> {%
+    client.test("按id查询成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 2. [正常] 条件查列表 —— 都不传（全查）
+GET {{host}}/admin/employees
+
+> {%
+    client.test("全查成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 3. [正常] 条件查列表 —— 只按姓名模糊查询
+GET {{host}}/admin/employees?name=管理
+
+> {%
+    client.test("按姓名查询成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 4. [正常] 条件查列表 —— 只按状态查询
+GET {{host}}/admin/employees?status=1
+
+> {%
+    client.test("按状态查询成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 5. [正常] 条件查列表 —— 姓名和状态同时查询
+GET {{host}}/admin/employees?name=管理&status=1
+
+> {%
+    client.test("双条件查询成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 6. [正常] 批量停用
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+
+[2, 3]
+
+> {%
+    client.test("批量停用成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}
+
+### 7. [异常] 查询不存在的 id（验证 data = null）
+GET {{host}}/admin/employee/999999
+
+> {%
+    client.test("id不存在返回data为null", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+        client.assert(response.body.data == null, "data 应为 null");
+    });
+%}
+
+### 8. [异常] 批量停用传空数组
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+
+[]
+
+> {%
+    client.test("空数组拦截成功", function () {
+        client.assert(response.status === 200, "HTTP 状态码应为 200");
+    });
+%}

@@ -11,4 +11,6 @@ public interface EmployeeService extends IService<Employee> {
     R<Employee> login(String username, String password);
 
     List<Employee> getByNameAndStatus(String name, Integer status);
+
+    int disableByIds(List<Long> ids);
 }

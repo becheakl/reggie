@@ -2,7 +2,9 @@ package com.itheima.reggie.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.itheima.reggie.common.BusinessException;
 import com.itheima.reggie.common.R;
+import com.itheima.reggie.common.ResultCode;
 import com.itheima.reggie.entity.Employee;
 import com.itheima.reggie.mapper.EmployeeMapper;
 import com.itheima.reggie.service.EmployeeService;
@@ -71,5 +73,13 @@ public class EmployeeServiceImpl extends ServiceImpl<EmployeeMapper, Employee> i
             }
         }
         return list;
+    }
+
+    @Override
+    public int disableByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "员工ID列表不能为空");
+        }
+        return this.baseMapper.disableByIds(ids);
     }
 }

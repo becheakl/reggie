@@ -96,4 +96,16 @@ public class EmployeeController {
                                        @RequestParam(required = false) Integer status) {
         return Result.success(employeeService.getByNameAndStatus(name, status));
     }
+
+    /**
+     * 批量停用员工
+     */
+    @PutMapping("/admin/employees/disable")
+    public Result<Void> disable(@RequestBody(required = false) List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Result.error(ResultCode.BAD_REQUEST);
+        }
+        employeeService.disableByIds(ids);
+        return Result.success();
+    }
 }

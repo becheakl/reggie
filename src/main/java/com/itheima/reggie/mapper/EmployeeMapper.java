@@ -11,4 +11,6 @@ import java.util.List;
 public interface EmployeeMapper extends BaseMapper<Employee> {
 
     List<Employee> getByNameAndStatus(@Param("name") String name, @Param("status") Integer status);
+
+    int disableByIds(@Param("ids") List<Long> ids);
 }

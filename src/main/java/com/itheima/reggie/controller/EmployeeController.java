@@ -8,13 +8,10 @@ import com.itheima.reggie.entity.Employee;
 import com.itheima.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * 员工管理控制器（包含登录与退出功能）
@@ -84,6 +81,19 @@ public class EmployeeController {
      */
     @GetMapping("/admin/employee/{id}")
     public Result<Employee> getById(@PathVariable Long id) {
-        return Result.success(employeeService.getById(id));
+        Employee employee = employeeService.getById(id);
+        if (employee != null) {
+            employee.setPassword(null);
+        }
+        return Result.success(employee);
+    }
+
+    /**
+     * 根据 name 和 status 条件查询员工列表（都不传则全查）
+     */
+    @GetMapping("/admin/employees")
+    public Result<List<Employee>> list(@RequestParam(required = false) String name,
+                                       @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.getByNameAndStatus(name, status));
     }
 }

@@ -9,6 +9,7 @@ import com.itheima.reggie.service.EmployeeService;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -59,5 +60,16 @@ public class EmployeeServiceImpl extends ServiceImpl<EmployeeMapper, Employee> i
         failCountMap.remove(username);
         lockUntilMap.remove(username);
         return R.success(emp);
+    }
+
+    @Override
+    public List<Employee> getByNameAndStatus(String name, Integer status) {
+        List<Employee> list = this.baseMapper.getByNameAndStatus(name, status);
+        if (list != null) {
+            for (Employee emp : list) {
+                emp.setPassword(null);
+            }
+        }
+        return list;
     }
 }
